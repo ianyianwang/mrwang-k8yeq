@@ -173,8 +173,13 @@
   })).then(function (counts) {
     var total = counts.reduce(function (a, b) { return a + b; }, 0);
     if (!total) return;
-    var el = document.getElementById('visits');
-    el.textContent = total.toLocaleString('en-US') + (total === 1 ? ' visit' : ' visits') + ' since 30 November 2026';
+    var here = location.pathname, mine = 0;
+    pages.forEach(function (p, i) {
+      if (p === here || ((here === "/" || here === "/index.html") && (p === "/" || p === "/index.html"))) mine += counts[i];
+    });
+    function n(x) { return x.toLocaleString("en-US") + (x === 1 ? " visit" : " visits"); }
+    var el = document.getElementById("visits");
+    el.textContent = "This page: " + n(mine) + " · Whole site: " + n(total) + " since 30 November 2026";
     el.hidden = false;
   });
 })();
