@@ -146,37 +146,16 @@
 /* ===== CALENDAR DATA: edit here. Nicknames only. =====
    type: "duty" | "meeting" | "event"
    who: list of nicknames (used by "Find my name"); leave [] for everyone */
-var CREWS = {
-  A: ["Howie", "Ruby", "Veera", "Melbourne"],
-  B: ["Ivy", "Aalyah", "S", "Veer"],
-  C: ["Jay Jay", "Ob", "Saipor", "Bu Ning"],
-  D: ["Navy", "August", "Tee"]
-};
-function chop(date, crew) {
-  return { date: date, type: "duty", title: "Chopstick Challenge duty: Crew " + crew, time: "Recess", where: "Chopstick Challenge table", who: CREWS[crew] };
-}
 var CALENDARS = {
   primary: {
     members: null,
     events: []
   },
   council: {
-    members: [
-      ["Crew A", "Howie, Ruby, Veera, Melbourne"],
-      ["Crew B", "Ivy, Aalyah, S, Veer"],
-      ["Crew C", "Jay Jay, Ob, Saipor, Bu Ning"],
-      ["Crew D", "Navy, August, Tee"],
-      ["Helpful individual", "Din"]
-    ],
+    members: null,
     events: [
-      chop("2026-11-23", "A"),
-      chop("2026-11-26", "B"),
-      chop("2026-11-30", "C"),
       { date: "2026-11-30", type: "event", title: "Test the Chopstick Challenge with Mr. Gary (2 challenges)", time: "3:10 pm", where: "", who: [] },
       { date: "2026-12-02", type: "duty", title: "Run the Chopstick Challenge for secondary students", time: "First recess", where: "Humanities Classroom S17", who: ["Howie", "Ruby"] },
-      chop("2026-12-03", "D"),
-      chop("2026-12-07", "A"),
-      chop("2026-12-10", "B")
     ]
   }
 };
