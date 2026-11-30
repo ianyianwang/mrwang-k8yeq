@@ -318,4 +318,5 @@ footer .small { font-size: .82rem; }
 @media (max-width: 520px) { .post.story .body { padding: 18px; } .post.story h2 { font-size: 1.3rem; } }
 .story-photo { margin: 4px 0 16px; }
 .story-photo img { width: 100%; max-width: 380px; border-radius: 12px; display: block; }
+.story-photo video { width: 100%; max-width: 480px; border-radius: 12px; display: block; background: #000; }
 .story-photo figcaption { margin-top: 6px; font-size: .85rem; color: var(--muted); }
