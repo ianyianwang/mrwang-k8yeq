@@ -163,10 +163,21 @@
 
 <script data-goatcounter="https://ianwang.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
-fetch('https://ianwang.goatcounter.com/counter/TOTAL.json')
-  .then(r => r.ok ? r.json() : null)
-  .then(d => { if (d && d.count) { var el = document.getElementById('visits'); el.textContent = d.count + (d.count === '1' ? ' visit' : ' visits') + ' since 30 November 2026'; el.hidden = false; } })
-  .catch(() => {});
+(function () {
+  var pages = ['/', '/index.html', '/about.html', '/around-school.html', '/primary-newsroom.html', '/secondary-newsroom.html', '/newsroom-desk.html', '/primary-news.html'];
+  Promise.all(pages.map(function (p) {
+    return fetch('https://ianwang.goatcounter.com/counter/' + encodeURIComponent(p) + '.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return d ? parseInt(String(d.count).replace(/[^0-9]/g, ""), 10) || 0 : 0; })
+      .catch(function () { return 0; });
+  })).then(function (counts) {
+    var total = counts.reduce(function (a, b) { return a + b; }, 0);
+    if (!total) return;
+    var el = document.getElementById('visits');
+    el.textContent = total.toLocaleString('en-US') + (total === 1 ? ' visit' : ' visits') + ' since 30 November 2026';
+    el.hidden = false;
+  });
+})();
 </script>
 </body>
 </html>
