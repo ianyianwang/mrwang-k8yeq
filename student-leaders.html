@@ -46,6 +46,14 @@
     .t-duty { background: var(--duty); } .t-meeting { background: var(--meeting); } .t-event { background: var(--event); }
 
     /* hover tooltip (desktop); tapping a day shows the same info below the grid */
+    @media (max-width: 560px) {
+      .cal-card { padding: 12px; }
+      .cal-head h3 { font-size: 1rem; text-align: center; }
+      .cal-days span { font-size: 0; }
+      .cal-days span::first-letter { font-size: .75rem; }
+      .cal-day { min-height: 46px; padding: 4px; }
+      .item { grid-template-columns: 44px minmax(0, 1fr); }
+    }
     .tip { display: none; position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); width: 220px; background: var(--navy); color: #fff; border-radius: 10px; padding: 8px 10px; font-size: .8rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.2); pointer-events: none; }
     .tip b { display: block; }
     .tip span { display: block; opacity: .85; margin-bottom: 4px; }
@@ -217,8 +225,8 @@ var CALENDARS = {
     var input = $(".find input");
 
     function matches(e) {
-      if (!query) return true;
-      return (e.who || []).some(function (n) { return n.toLowerCase().indexOf(query) >= 0; });
+      if (!query || !e.who || !e.who.length) return true;
+      return e.who.some(function (n) { return n.toLowerCase().indexOf(query) >= 0; });
     }
     function whoHtml(e) {
       if (!e.who || !e.who.length) return "Everyone";
