@@ -92,7 +92,7 @@
 <script data-goatcounter="https://ianwang.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 (function () {
-  var pages = ['/', '/index.html', '/about.html', '/around-school.html', '/primary-newsroom.html', '/secondary-newsroom.html', '/newsroom-desk.html', '/primary-news.html'];
+  var pages = ['/', '/index.html', '/about.html', '/around-school.html', '/primary-newsroom.html', '/secondary-newsroom.html', '/newsroom-desk.html', '/primary-news.html', '/student-leaders.html'];
   Promise.all(pages.map(function (p) {
     return fetch('https://ianwang.goatcounter.com/counter/' + encodeURIComponent(p) + '.json')
       .then(function (r) { return r.ok ? r.json() : null; })

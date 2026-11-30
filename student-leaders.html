@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Student Leaders · Mr. Ian Wang</title>
+  <meta name="description" content="Calendars for the Primary Student Leaders (Year 5–6) and the Student Council (Year 7–9).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4">
+  <style>
+    :root { --duty: #e8792b; --meeting: #3b6fd8; --event: #2e9d6a; --today: #1d2b4f; }
+    @media (prefers-color-scheme: dark) { :root { --duty: #f0904a; --meeting: #7aa2ff; --event: #4cc38e; --today: #eceef3; } }
+
+    .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+    .jump a { text-decoration: none; padding: 6px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-weight: 500; font-size: .92rem; }
+
+    .cal-section { margin: 34px 0 10px; scroll-margin-top: 12px; }
+    .cal-section > header h2 { font-family: "Fraunces", Georgia, serif; font-size: 1.6rem; margin: 0; }
+    .cal-section > header p { margin: 4px 0 0; color: var(--muted); }
+
+    .cal-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 18px; margin-top: 14px; }
+    .cal-grid-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; }
+    @media (max-width: 760px) { .cal-grid-wrap { grid-template-columns: minmax(0, 1fr); } }
+
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .cal-head h3 { margin: 0; font-size: 1.1rem; }
+    .cal-head button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; }
+    .cal-head button:hover { border-color: var(--accent); }
+
+    .cal-days, .cal-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .cal-days span { text-align: center; font-size: .75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding-bottom: 2px; }
+    .cal-day { position: relative; min-height: 54px; border-radius: 10px; border: 1px solid transparent; background: var(--bg); padding: 5px 6px; text-align: left; font: inherit; color: var(--ink); cursor: default; }
+    .cal-day.blank { background: transparent; }
+    .cal-day .n { font-size: .85rem; font-weight: 500; }
+    .cal-day.weekend .n { color: var(--muted); }
+    .cal-day.today { border-color: var(--today); }
+    .cal-day.today .n { font-weight: 700; }
+    .cal-day.has { cursor: pointer; }
+    .cal-day.has:hover, .cal-day.sel { border-color: var(--accent); }
+    .cal-day.dim { opacity: .3; }
+    .dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .t-duty { background: var(--duty); } .t-meeting { background: var(--meeting); } .t-event { background: var(--event); }
+
+    /* hover tooltip (desktop); tapping a day shows the same info below the grid */
+    .tip { display: none; position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); width: 220px; background: var(--navy); color: #fff; border-radius: 10px; padding: 8px 10px; font-size: .8rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.2); pointer-events: none; }
+    .tip b { display: block; }
+    .tip span { display: block; opacity: .85; margin-bottom: 4px; }
+    @media (hover: hover) { .cal-day.has:hover .tip { display: block; } }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: .85rem; color: var(--muted); }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+    .side h4 { margin: 0 0 8px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .find { display: flex; gap: 8px; margin-bottom: 18px; }
+    .find input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+    .find input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .item { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 10px; padding: 10px; border-radius: 12px; background: var(--bg); border-left: 4px solid var(--line); }
+    .item.duty { border-left-color: var(--duty); } .item.meeting { border-left-color: var(--meeting); } .item.event { border-left-color: var(--event); }
+    .item .d { text-align: center; line-height: 1.1; }
+    .item .d b { display: block; font-size: 1.3rem; }
+    .item .d small { font-size: .72rem; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .item .what { font-weight: 600; }
+    .item .meta { font-size: .85rem; color: var(--muted); }
+    .item .who { font-size: .85rem; }
+    .item mark { background: var(--accent-soft); color: inherit; border-radius: 4px; padding: 0 2px; }
+    .empty { color: var(--muted); font-size: .92rem; padding: 10px; background: var(--bg); border-radius: 12px; }
+    .daybox { margin-top: 14px; }
+
+    .members { margin-top: 14px; font-size: .9rem; color: var(--muted); }
+    .members summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+    .members table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+    .members td { padding: 5px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+    .members td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">Mr. Ian <span>Wang</span></a>
+    <nav>
+      <a href="./">Humanities</a>
+      <a href="around-school.html">Around School</a>
+      <a href="primary-newsroom.html">Primary Newsroom</a>
+      <a href="secondary-newsroom.html">Secondary Newsroom</a>
+      <a href="student-leaders.html" aria-current="page">Student Leaders</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="eyebrow">Where to be, and when</p>
+    <h1>Student Leaders</h1>
+    <p>Duties, meetings and events for our student leaders. Tap a day to see the details, or type your name to see only your dates.</p>
+    <div class="jump">
+      <a href="#primary">Primary Student Leaders (Y5–6)</a>
+      <a href="#council">Student Council (Y7–9)</a>
+    </div>
+  </section>
+
+  <section class="cal-section" id="primary">
+    <header>
+      <h2>Primary Student Leaders</h2>
+      <p>Year 5 and 6: Primary Prefects, House Captains, and the Green, Tech, Marketing and Service Leaders.</p>
+    </header>
+    <div class="cal-card" data-cal="primary"></div>
+  </section>
+
+  <section class="cal-section" id="council">
+    <header>
+      <h2>Student Council</h2>
+      <p>Year 7, 8 and 9.</p>
+    </header>
+    <div class="cal-card" data-cal="council"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h3>For students</h3>
+    <ul>
+      <li><a href="https://docs.google.com/spreadsheets/d/1RmlPUVRzu_BvLdFjvS-Rn_QDNXIZt7lM/edit">Homework + Class Calendar</a> (homework, due dates and class slide links)</li>
+      <li><a href="newsroom-desk.html">Reporter Desk</a> (for student reporters: your stories, deadlines and docs)</li>
+    </ul>
+    <p class="small">Mr. Ian Wang · Humanities, Years 7–9</p>
+    <p class="small" id="visits" hidden></p>
+  </div>
+</footer>
+
+<script>
+/* ===== CALENDAR DATA: edit here. Nicknames only. =====
+   type: "duty" | "meeting" | "event"
+   who: list of nicknames (used by "Find my name"); leave [] for everyone */
+var CREWS = {
+  A: ["Howie", "Ruby", "Veera", "Melbourne"],
+  B: ["Ivy", "Aalyah", "S", "Veer"],
+  C: ["Jay Jay", "Ob", "Saipor", "Bu Ning"],
+  D: ["Navy", "August", "Tee"]
+};
+function chop(date, crew) {
+  return { date: date, type: "duty", title: "Chopstick Challenge duty: Crew " + crew, time: "Recess", where: "Chopstick Challenge table", who: CREWS[crew] };
+}
+var CALENDARS = {
+  primary: {
+    members: null,
+    events: []
+  },
+  council: {
+    members: [
+      ["Crew A", "Howie, Ruby, Veera, Melbourne"],
+      ["Crew B", "Ivy, Aalyah, S, Veer"],
+      ["Crew C", "Jay Jay, Ob, Saipor, Bu Ning"],
+      ["Crew D", "Navy, August, Tee"],
+      ["Helpful individual", "Din"]
+    ],
+    events: [
+      chop("2026-11-23", "A"),
+      chop("2026-11-26", "B"),
+      chop("2026-11-30", "C"),
+      { date: "2026-11-30", type: "event", title: "Test the Chopstick Challenge with Mr. Gary (2 challenges)", time: "3:10 pm", where: "", who: [] },
+      { date: "2026-12-02", type: "duty", title: "Run the Chopstick Challenge for secondary students", time: "First recess", where: "Humanities Classroom S17", who: ["Howie", "Ruby"] },
+      chop("2026-12-03", "D"),
+      chop("2026-12-07", "A"),
+      chop("2026-12-10", "B")
+    ]
+  }
+};
+/* ===== end of data ===== */
+
+(function () {
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var WD = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  var TYPES = { duty: "Duty", meeting: "Meeting", event: "Event" };
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function key(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parse(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var todayKey = key(new Date());
+
+  function build(card, cal) {
+    var events = cal.events.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var byDay = {};
+    events.forEach(function (e) { (byDay[e.date] = byDay[e.date] || []).push(e); });
+    var now = new Date();
+    var upcoming = events.filter(function (e) { return e.date >= todayKey; });
+    // open on this month, or on the month of the next event if this month has none left
+    var start = upcoming.length && upcoming[0].date.slice(0, 7) !== todayKey.slice(0, 7) && !events.some(function (e) { return e.date.slice(0, 7) === todayKey.slice(0, 7); }) ? parse(upcoming[0].date) : now;
+    var view = new Date(start.getFullYear(), start.getMonth(), 1);
+    var query = "", selected = null;
+
+    card.innerHTML =
+      '<div class="cal-grid-wrap">' +
+        '<div>' +
+          '<div class="cal-head"><button type="button" class="prev" aria-label="Previous month">&#8249;</button><h3 aria-live="polite"></h3><button type="button" class="next" aria-label="Next month">&#8250;</button></div>' +
+          '<div class="cal-days">' + WD.map(function (w) { return "<span>" + w + "</span>"; }).join("") + '</div>' +
+          '<div class="cal-month"></div>' +
+          '<div class="legend"><span><i class="t-duty"></i>Duty</span><span><i class="t-meeting"></i>Meeting</span><span><i class="t-event"></i>Event</span></div>' +
+          '<div class="daybox"></div>' +
+        '</div>' +
+        '<div class="side">' +
+          '<h4>Find my name</h4>' +
+          '<div class="find"><input type="search" placeholder="Type your nickname" aria-label="Find my name"></div>' +
+          '<h4 class="list-title">Up next</h4>' +
+          '<ul class="list"></ul>' +
+        '</div>' +
+      '</div>' +
+      (cal.members ? '<details class="members"><summary>Who is in each crew?</summary><table>' + cal.members.map(function (m) { return "<tr><td>" + esc(m[0]) + "</td><td>" + esc(m[1]) + "</td></tr>"; }).join("") + "</table></details>" : "");
+
+    var $ = function (s) { return card.querySelector(s); };
+    var input = $(".find input");
+
+    function matches(e) {
+      if (!query) return true;
+      return (e.who || []).some(function (n) { return n.toLowerCase().indexOf(query) >= 0; });
+    }
+    function whoHtml(e) {
+      if (!e.who || !e.who.length) return "Everyone";
+      return e.who.map(function (n) { var h = esc(n); return query && n.toLowerCase().indexOf(query) >= 0 ? "<mark>" + h + "</mark>" : h; }).join(", ");
+    }
+    function itemHtml(e) {
+      var d = parse(e.date);
+      return '<li class="item ' + e.type + '"><div class="d"><small>' + WD[(d.getDay() + 6) % 7] + '</small><b>' + d.getDate() + '</b><small>' + MONTHS[d.getMonth()].slice(0, 3) + '</small></div>' +
+        '<div><div class="what">' + esc(e.title) + '</div>' +
+        '<div class="meta">' + [TYPES[e.type], e.time, e.where].filter(Boolean).map(esc).join(" · ") + '</div>' +
+        '<div class="who">' + whoHtml(e) + '</div></div></li>';
+    }
+
+    function renderMonth() {
+      $(".cal-head h3").textContent = MONTHS[view.getMonth()] + " " + view.getFullYear();
+      var first = (view.getDay() + 6) % 7, days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+      var html = "";
+      for (var i = 0; i < first; i++) html += '<div class="cal-day blank"></div>';
+      for (var d = 1; d <= days; d++) {
+        var dt = new Date(view.getFullYear(), view.getMonth(), d), k = key(dt), list = byDay[k] || [];
+        var shown = list.filter(matches);
+        var cls = ["cal-day"];
+        if (dt.getDay() === 0 || dt.getDay() === 6) cls.push("weekend");
+        if (k === todayKey) cls.push("today");
+        if (list.length) cls.push("has");
+        if (query && list.length && !shown.length) cls.push("dim");
+        if (k === selected) cls.push("sel");
+        var tip = list.length ? '<div class="tip" role="tooltip">' + list.map(function (e) { return "<b>" + esc(e.title) + "</b><span>" + esc([e.time, e.where].filter(Boolean).join(" · ")) + (e.who && e.who.length ? "<br>" + esc(e.who.join(", ")) : "") + "</span>"; }).join("") + "</div>" : "";
+        var tag = list.length ? 'button type="button" data-k="' + k + '" aria-label="' + esc(d + " " + MONTHS[view.getMonth()] + ": " + list.map(function (e) { return e.title; }).join("; ")) + '"' : "div";
+        html += "<" + tag + ' class="' + cls.join(" ") + '"><span class="n">' + d + '</span><div class="dots">' +
+          list.map(function (e) { return '<span class="dot t-' + e.type + '"></span>'; }).join("") + "</div>" + tip + "</" + tag.split(" ")[0] + ">";
+      }
+      $(".cal-month").innerHTML = html;
+    }
+    function renderDay() {
+      var box = $(".daybox");
+      if (!selected || !byDay[selected]) { box.innerHTML = ""; return; }
+      box.innerHTML = '<ul class="list">' + byDay[selected].map(itemHtml).join("") + "</ul>";
+    }
+    function renderList() {
+      var list = query ? events.filter(matches) : upcoming.slice(0, 5);
+      if (query) list = list.filter(function (e) { return e.date >= todayKey; }).concat(list.filter(function (e) { return e.date < todayKey; }).reverse());
+      $(".list-title").textContent = query ? "Dates for “" + input.value.trim() + "”" : "Up next";
+      $(".side .list").innerHTML = list.length ? list.map(itemHtml).join("") :
+        '<li class="empty">' + (query ? "No dates for that name yet. Check the spelling, or ask Mr. Wang." : (events.length ? "Nothing coming up right now." : "No dates yet. Check back soon!")) + "</li>";
+    }
+    function all() { renderMonth(); renderDay(); renderList(); }
+
+    $(".prev").onclick = function () { view.setMonth(view.getMonth() - 1); renderMonth(); };
+    $(".next").onclick = function () { view.setMonth(view.getMonth() + 1); renderMonth(); };
+    $(".cal-month").onclick = function (ev) {
+      var b = ev.target.closest("[data-k]"); if (!b) return;
+      selected = selected === b.dataset.k ? null : b.dataset.k; renderMonth(); renderDay();
+    };
+    input.oninput = function () { query = input.value.trim().toLowerCase(); renderMonth(); renderList(); };
+    all();
+  }
+
+  document.querySelectorAll("[data-cal]").forEach(function (card) { build(card, CALENDARS[card.dataset.cal]); });
+})();
+</script>
+
+<script data-goatcounter="https://ianwang.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function () {
+  var pages = ['/', '/index.html', '/about.html', '/around-school.html', '/primary-newsroom.html', '/secondary-newsroom.html', '/newsroom-desk.html', '/primary-news.html', '/student-leaders.html'];
+  Promise.all(pages.map(function (p) {
+    return fetch('https://ianwang.goatcounter.com/counter/' + encodeURIComponent(p) + '.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return d ? parseInt(String(d.count).replace(/[^0-9]/g, ""), 10) || 0 : 0; })
+      .catch(function () { return 0; });
+  })).then(function (counts) {
+    var total = counts.reduce(function (a, b) { return a + b; }, 0);
+    if (!total) return;
+    var here = location.pathname, mine = 0;
+    pages.forEach(function (p, i) {
+      if (p === here || ((here === "/" || here === "/index.html") && (p === "/" || p === "/index.html"))) mine += counts[i];
+    });
+    function n(x) { return x.toLocaleString("en-US") + (x === 1 ? " visit" : " visits"); }
+    var el = document.getElementById("visits");
+    el.textContent = "This page: " + n(mine) + " · Whole site: " + n(total) + " since 30 November 2026";
+    el.hidden = false;
+  });
+})();
+</script>
+</body>
+</html>
