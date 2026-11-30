@@ -123,6 +123,7 @@
 <footer>
   <div class="wrap">
     <p class="small">Mr. Ian Wang · Student Newsroom</p>
+    <p class="small" id="visits" hidden></p>
   </div>
 </footer>
 
@@ -246,6 +247,13 @@ function render(){
 }
 document.getElementById("find").addEventListener("input", render);
 render();
+</script>
+<script data-goatcounter="https://ianwang.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+fetch('https://ianwang.goatcounter.com/counter/TOTAL.json')
+  .then(r => r.ok ? r.json() : null)
+  .then(d => { if (d && d.count) { var el = document.getElementById('visits'); el.textContent = d.count + ' visits since 30 November 2026'; el.hidden = false; } })
+  .catch(() => {});
 </script>
 </body>
 </html>
