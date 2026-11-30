@@ -110,7 +110,7 @@
 <script>
 fetch('https://ianwang.goatcounter.com/counter/TOTAL.json')
   .then(r => r.ok ? r.json() : null)
-  .then(d => { if (d && d.count) { var el = document.getElementById('visits'); el.textContent = d.count + ' visits since 30 November 2026'; el.hidden = false; } })
+  .then(d => { if (d && d.count) { var el = document.getElementById('visits'); el.textContent = d.count + (d.count === '1' ? ' visit' : ' visits') + ' since 30 November 2026'; el.hidden = false; } })
   .catch(() => {});
 </script>
 </body>
